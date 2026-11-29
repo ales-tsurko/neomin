@@ -78,3 +78,10 @@ vim.keymap.set("n", "<leader>hQ", "<Cmd>Gitsigns setqflist all<CR>", { desc = "R
 vim.keymap.set("n", "<leader>tb", "<Cmd>Gitsigns toggle_current_line_blame<CR>", { desc = "Toggle line blame" })
 vim.keymap.set("n", "<leader>tw", "<Cmd>Gitsigns toggle_word_diff<CR>", { desc = "Toggle word diff" })
 vim.keymap.set({ "o", "x" }, "ih", "<Cmd>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
+
+-- Comments (native, see :help commenting)
+-- `gcc` and `gc` are mappings, so the RHS must be remapped.
+vim.keymap.set("n", "<C-;>", "gcc", { remap = true, desc = "Toggle comment line" })
+vim.keymap.set("x", "<C-;>", "gc", { remap = true, desc = "Toggle comment" })
+vim.keymap.set("i", "<D-/>", "<C-o>gcc", { remap = true, desc = "Toggle comment line" })
+vim.keymap.set("i", "<C-;>", "<C-o>gcc", { remap = true, desc = "Toggle comment line" })

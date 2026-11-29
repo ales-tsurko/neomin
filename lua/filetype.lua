@@ -23,6 +23,7 @@ local filetype_options = {
 
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
+    -- Don't continue comments on Enter; keep auto-wrap and o/O continuation.
     vim.opt_local.formatoptions:remove { "r" }
     local options = filetype_options[args.match]
     if not options then
