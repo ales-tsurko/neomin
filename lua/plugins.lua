@@ -4,6 +4,64 @@ vim.pack.add({
 })
 -- }}}
 
+-- nvim-treesitter - parsers and highlighting {{{
+-- Parser revisions are pinned by the plugin, so update them together with it.
+vim.api.nvim_create_autocmd("PackChanged", {
+  callback = function(ev)
+    if ev.data.spec.name == "nvim-treesitter" and ev.data.kind == "update" then
+      require("nvim-treesitter").update():wait()
+    end
+  end,
+})
+
+vim.pack.add({
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+}, { load = true })
+
+local treesitter = require("nvim-treesitter")
+treesitter.setup()
+treesitter.install {
+  "c",
+  "comment",
+  "cpp",
+  "css",
+  "diff",
+  "dockerfile",
+  "elixir",
+  "git_rebase",
+  "gitcommit",
+  "gitignore",
+  "go",
+  "html",
+  "javascript",
+  "json",
+  "julia",
+  "lua",
+  "markdown",
+  "markdown_inline",
+  "python",
+  "regex",
+  "rust",
+  "scheme",
+  "supercollider",
+  "toml",
+  "typescript",
+  "vimdoc",
+  "wgsl",
+  "yaml",
+  -- "nu",
+  -- "org",
+}
+
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(args)
+    if pcall(vim.treesitter.start, args.buf) then
+      vim.bo[args.buf].syntax = "off"
+    end
+  end,
+})
+-- }}}
+
 -- gitsigns {{{ 
 vim.pack.add({
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
