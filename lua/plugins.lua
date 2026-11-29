@@ -141,4 +141,10 @@ vim.pack.add({
 require("nvim-autopairs").setup {}
 -- }}}
 
+-- nvim-surround - add, change, and delete surrounding pairs {{{
+vim.pack.add({
+    { src = "https://github.com/kylechui/nvim-surround", version = vim.version.range("4.x") },
+})
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0
