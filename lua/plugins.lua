@@ -1,6 +1,6 @@
--- devicons {{{ 
+-- devicons {{{
 vim.pack.add({
-    { src = "https://github.com/nvim-tree/nvim-web-devicons" },
+  { src = "https://github.com/nvim-tree/nvim-web-devicons" },
 })
 -- }}}
 
@@ -15,7 +15,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.pack.add({
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 }, { load = true })
 
 local treesitter = require("nvim-treesitter")
@@ -80,32 +80,32 @@ require("gitsigns").setup {
 
 -- nvim-bqf - better quickfix window {{{
 vim.pack.add({
-    { src = "https://github.com/kevinhwang91/nvim-bqf" },
+  { src = "https://github.com/kevinhwang91/nvim-bqf" },
 })
 
 require("bqf").setup {
-    auto_resize_height = true,
+  auto_resize_height = true,
 }
 -- }}}
 
 -- bufferline - buffer tabs with workspace indicators {{{
 vim.pack.add({
-    { src = "https://github.com/akinsho/bufferline.nvim" },
+  { src = "https://github.com/akinsho/bufferline.nvim" },
 })
 
 require("bufferline").setup {
-    options = {
-        diagnostics = "nvim_lsp",
-        color_icons = false,
-        show_close_icon = false,
-        hover = { enabled = true, delay = 50, reveal = { "close" } },
-    },
+  options = {
+    diagnostics = "nvim_lsp",
+    color_icons = false,
+    show_close_icon = false,
+    hover = { enabled = true, delay = 50, reveal = { "close" } },
+  },
 }
 -- }}}
 
 -- bufdel - delete buffers without closing windows {{{
 vim.pack.add({
-    { src = "https://github.com/ojroques/nvim-bufdel" },
+  { src = "https://github.com/ojroques/nvim-bufdel" },
 })
 
 require("bufdel").setup { quit = false }
@@ -113,7 +113,7 @@ require("bufdel").setup { quit = false }
 
 -- scope - tabs as workspaces {{{
 vim.pack.add({
-    { src = "https://github.com/tiagovla/scope.nvim" },
+  { src = "https://github.com/tiagovla/scope.nvim" },
 })
 
 require("scope").setup({})
@@ -154,7 +154,7 @@ require("dropbar").setup()
 
 -- nvim-autopairs - insert closing brackets and quotes {{{
 vim.pack.add({
-    { src = "https://github.com/windwp/nvim-autopairs" },
+  { src = "https://github.com/windwp/nvim-autopairs" },
 })
 
 require("nvim-autopairs").setup {}
@@ -162,13 +162,13 @@ require("nvim-autopairs").setup {}
 
 -- nvim-surround - add, change, and delete surrounding pairs {{{
 vim.pack.add({
-    { src = "https://github.com/kylechui/nvim-surround", version = vim.version.range("4.x") },
+  { src = "https://github.com/kylechui/nvim-surround", version = vim.version.range("4.x") },
 })
 -- }}}
 
 -- sort - line and delimiter sorting {{{
 vim.pack.add({
-    { src = "https://github.com/sQVe/sort.nvim" },
+  { src = "https://github.com/sQVe/sort.nvim" },
 })
 
 -- Mappings live under <leader>s in keybindings.lua.
@@ -177,7 +177,7 @@ require("sort").setup { mappings = false }
 
 -- nvim-lspconfig - language server configurations {{{
 vim.pack.add({
-    { src = "https://github.com/neovim/nvim-lspconfig" },
+  { src = "https://github.com/neovim/nvim-lspconfig" },
 })
 -- }}}
 
@@ -231,7 +231,7 @@ vim.diagnostic.config {
 
 -- which-key - keymap hints {{{
 vim.pack.add({
-    { src = "https://github.com/folke/which-key.nvim" },
+  { src = "https://github.com/folke/which-key.nvim" },
 })
 
 require("which-key").setup { preset = "modern", delay = 0 }
@@ -239,17 +239,17 @@ require("which-key").setup { preset = "modern", delay = 0 }
 
 -- orgmode - org files, agenda and capture {{{
 vim.pack.add({
-    { src = "https://github.com/nvim-orgmode/orgmode" },
-    { src = "https://github.com/nvim-orgmode/org-bullets.nvim" },
+  { src = "https://github.com/nvim-orgmode/orgmode" },
+  { src = "https://github.com/nvim-orgmode/org-bullets.nvim" },
 })
 
 require("orgmode").setup {
-    org_agenda_files = "~/org/**/*",
-    org_default_notes_file = "~/org/index.org",
-    org_todo_keywords = { "TODO", "IN-REVIEW", "|", "DONE" },
-    mappings = {
-        org = require("keybindings").orgmode,
-    },
+  org_agenda_files = "~/org/**/*",
+  org_default_notes_file = "~/org/index.org",
+  org_todo_keywords = { "TODO", "IN-REVIEW", "|", "DONE" },
+  mappings = {
+    org = require("keybindings").orgmode,
+  },
 }
 
 -- Bullets replace the leading stars, so orgmode's own star hiding stays off.
