@@ -2,8 +2,8 @@
 -- o = LSP (default omnifunc), . = current buffer, w/b = other windows/buffers.
 vim.opt.autocomplete = true
 vim.opt.complete = "o,.^9,w^5,b^5"
-vim.opt.completeopt = { "menuone", "popup", "preinsert" }
-vim.opt.infercase = true -- Required for preinsert with 'ignorecase'
+vim.opt.completeopt = { "menuone", "popup", "fuzzy" }
+vim.opt.infercase = true -- Adjust completion case to the typed text
 vim.opt.pumborder = "single"
 vim.opt.pummaxwidth = 50
 
@@ -15,14 +15,6 @@ vim.api.nvim_create_autocmd("CmdlineChanged", {
   pattern = { ":", "/", "?" },
   callback = function()
     vim.fn.wildtrigger()
-  end,
-})
-
--- "o" in 'complete' drives LSP completion. Enabling it adds documentation,
--- snippet expansion and text edits when an item is accepted.
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    vim.lsp.completion.enable(true, args.data.client_id, args.buf)
   end,
 })
 
