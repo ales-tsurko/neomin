@@ -166,4 +166,58 @@ vim.pack.add({
 require("sort").setup { mappings = false }
 -- }}}
 
+-- nvim-lspconfig - language server configurations {{{
+vim.pack.add({
+    { src = "https://github.com/neovim/nvim-lspconfig" },
+})
+-- }}}
+
+-- mason - installs the language servers {{{
+vim.pack.add({
+  { src = "https://github.com/mason-org/mason.nvim" },
+  { src = "https://github.com/mason-org/mason-lspconfig.nvim" },
+})
+
+require("mason").setup()
+
+-- Servers used by the original config, minus efm (it had no formatters configured).
+require("mason-lspconfig").setup {
+  ensure_installed = {
+    "elixirls",
+    "lua_ls",
+    "pyright",
+    "rust_analyzer",
+    "slint_lsp",
+    "taplo",
+    "ts_ls",
+    "wgsl_analyzer",
+  },
+}
+-- }}}
+
+-- LSP completion {{{
+-- Opt-in in 0.12; trigger it from the server's trigger characters.
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    vim.lsp.completion.enable(true, ev.data.client_id, ev.buf, { autotrigger = true })
+  end,
+})
+-- }}}
+
+-- Diagnostics {{{
+vim.diagnostic.config {
+  virtual_text = true,
+  severity_sort = true,
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = "\u{F057}",
+      [vim.diagnostic.severity.WARN] = "\u{F071}",
+      [vim.diagnostic.severity.INFO] = "\u{F05A}",
+      [vim.diagnostic.severity.HINT] = "\u{F0335}",
+    },
+  },
+  float = { border = "rounded", source = true },
+}
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0

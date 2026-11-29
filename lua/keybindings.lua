@@ -42,3 +42,10 @@ for _, mapping in ipairs(sort_mappings) do
   end, opts)
   vim.keymap.set("x", "<leader>s" .. suffix, ":Sort" .. flags .. "<CR>", opts)
 end
+
+-- LSP
+vim.keymap.set("n", "<leader>cf", function() vim.lsp.buf.format() end, { desc = "Format buffer" })
+
+-- Diagnostics
+vim.keymap.set("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
+vim.keymap.set("n", "<leader>dq", vim.diagnostic.setqflist, { desc = "Diagnostics quickfix" })
