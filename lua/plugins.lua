@@ -133,4 +133,12 @@ vim.pack.add({
 require("dropbar").setup()
 -- }}}
 
+-- nvim-autopairs - insert closing brackets and quotes {{{
+vim.pack.add({
+    { src = "https://github.com/windwp/nvim-autopairs" },
+})
+
+require("nvim-autopairs").setup {}
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0
