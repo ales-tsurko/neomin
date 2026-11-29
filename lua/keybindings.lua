@@ -43,8 +43,27 @@ for _, mapping in ipairs(sort_mappings) do
   vim.keymap.set("x", "<leader>s" .. suffix, ":Sort" .. flags .. "<CR>", opts)
 end
 
--- LSP
-vim.keymap.set("n", "<leader>cf", function() vim.lsp.buf.format() end, { desc = "Format buffer" })
+-- Folds
+vim.keymap.set("n", "<C-j>", "zj", { desc = "Next fold" })
+vim.keymap.set("n", "<C-k>", "zk", { desc = "Previous fold" })
+
+-- LSP: buffer-local, so the keys only exist where a server is attached.
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    local function map(lhs, rhs, desc)
+      vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc })
+    end
+
+    map("K", function() vim.lsp.buf.hover { border = "rounded" } end, "Hover")
+    map("<leader>gd", vim.lsp.buf.definition, "Go to definition")
+    map("<leader>gi", vim.lsp.buf.implementation, "Go to implementation")
+    map("<leader>gr", vim.lsp.buf.references, "Go to references")
+    map("<leader>gt", vim.lsp.buf.document_symbol, "Go to symbol")
+    map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+    map("<leader>ca", vim.lsp.buf.code_action, "Code action")
+    map("<leader>cf", vim.lsp.buf.format, "Format buffer")
+  end,
+})
 
 -- Diagnostics
 vim.keymap.set("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
