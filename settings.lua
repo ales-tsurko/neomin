@@ -17,6 +17,8 @@ set_options {
 set_options {
   spelllang = "en_us,ru_ru", -- Spell-check languages
   fixendofline = false,      -- Don't add a newline at end of file
+  clipboard = "unnamedplus", -- Use the system clipboard
+  undofile = true,           -- Persistent undo
 }
 
 -- Search
@@ -28,6 +30,7 @@ set_options {
 
 -- Completion
 set_options {
+  autocomplete = true,
   completeopt = { "menuone", "preview" },
   wildmode = "longest:full,full",
 }
@@ -35,7 +38,6 @@ set_options {
 -- Appearance
 set_options {
   termguicolors = true, -- Enable 24-bit RGB colors
-  background = "light",
   cursorline = true,    -- Highlight the current line
   number = true,
   laststatus = 3,       -- One global status line
