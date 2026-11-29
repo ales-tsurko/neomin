@@ -53,6 +53,10 @@
     "scope.nvim": {
       "rev": "d7b7e315975dee119248b818ed6785180b27c1f0",
       "src": "https://github.com/tiagovla/scope.nvim"
+    },
+    "sort.nvim": {
+      "rev": "fa6318fc6676294bff0fd56ae8e8f9552be1ac7e",
+      "src": "https://github.com/sQVe/sort.nvim"
     }
   }
 }

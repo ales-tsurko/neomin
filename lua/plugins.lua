@@ -157,4 +157,13 @@ vim.pack.add({
 })
 -- }}}
 
+-- sort - line and delimiter sorting {{{
+vim.pack.add({
+    { src = "https://github.com/sQVe/sort.nvim" },
+})
+
+-- Mappings live under <leader>s in keybindings.lua.
+require("sort").setup { mappings = false }
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0
