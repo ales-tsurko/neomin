@@ -19,6 +19,8 @@ local filetype_options = {
   gitrebase = { bufhidden = "delete" },
   gitconfig = { bufhidden = "delete" },
   oil = { number = false },
+  -- fff's prompt is too narrow for the completion menu; it covers the results.
+  fff_input = { autocomplete = false },
 }
 
 vim.api.nvim_create_autocmd("FileType", {
