@@ -24,7 +24,7 @@ local function mode()
   if entry then
     letter, group = entry[1], entry[2]
   end
-  return "%#" .. group .. "#" .. letter .. "%##"
+  return "%#" .. group .. "Bold#" .. letter .. "%##"
 end
 
 local function cwd()
@@ -78,5 +78,19 @@ end
 vim.opt.statusline = "%!v:lua.require'statusline'.render()"
 vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE", fg = "Grey" })
 vim.api.nvim_set_hl(0, "StatusLineFile", { link = "Normal" })
+
+-- Bold copies of the diagnostic groups, used for the mode indicator.
+-- Snapshot at startup: restart after changing the colorscheme.
+for _, group in ipairs {
+  "DiagnosticOk",
+  "DiagnosticInfo",
+  "DiagnosticWarn",
+  "DiagnosticError",
+  "DiagnosticHint",
+} do
+  local hl = vim.api.nvim_get_hl(0, { name = group })
+  hl.bold = true
+  vim.api.nvim_set_hl(0, group .. "Bold", hl)
+end
 
 return { render = render }

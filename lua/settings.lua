@@ -38,6 +38,7 @@ set_options {
   foldnestmax = 3,
   conceallevel = 2,
   fillchars = "eob: ",
+  showmode = false,     -- The statusline already shows the mode
   winblend = 10,        -- Floating window transparency
   colorcolumn = "+1",   -- Highlight the column after 'textwidth'
   statuscolumn = "%s%=%T%l   %T", -- Line number with extra space after it
