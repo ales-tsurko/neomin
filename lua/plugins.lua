@@ -62,11 +62,20 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 -- }}}
 
--- gitsigns {{{ 
+-- gitsigns - git hunk signs and actions {{{
 vim.pack.add({
-    { src = "https://github.com/lewis6991/gitsigns.nvim" },
+  { src = "https://github.com/lewis6991/gitsigns.nvim" },
 })
-require("gitsigns").setup()
+
+require("gitsigns").setup {
+  current_line_blame = true,
+  current_line_blame_opts = {
+    virt_text_pos = "right_align",
+  },
+  preview_config = {
+    border = "rounded",
+  },
+}
 -- }}}
 
 -- nvim-bqf - better quickfix window {{{

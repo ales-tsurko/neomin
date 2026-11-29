@@ -49,3 +49,32 @@ vim.keymap.set("n", "<leader>cf", function() vim.lsp.buf.format() end, { desc = 
 -- Diagnostics
 vim.keymap.set("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
 vim.keymap.set("n", "<leader>dq", vim.diagnostic.setqflist, { desc = "Diagnostics quickfix" })
+
+-- Git (gitsigns)
+local function nav_hunk(key, direction)
+  if vim.wo.diff then
+    vim.cmd.normal { key, bang = true }
+  else
+    require("gitsigns").nav_hunk(direction)
+  end
+end
+
+vim.keymap.set("n", "]c", function() nav_hunk("]c", "next") end, { desc = "Next hunk" })
+vim.keymap.set("n", "[c", function() nav_hunk("[c", "prev") end, { desc = "Previous hunk" })
+
+-- Use `:` so a visual selection passes its line range to the command.
+vim.keymap.set({ "n", "x" }, "<leader>hs", ":Gitsigns stage_hunk<CR>", { desc = "Stage hunk" })
+vim.keymap.set({ "n", "x" }, "<leader>hr", ":Gitsigns reset_hunk<CR>", { desc = "Reset hunk" })
+vim.keymap.set("n", "<leader>hS", "<Cmd>Gitsigns stage_buffer<CR>", { desc = "Stage buffer" })
+vim.keymap.set("n", "<leader>hR", "<Cmd>Gitsigns reset_buffer<CR>", { desc = "Reset buffer" })
+vim.keymap.set("n", "<leader>hp", "<Cmd>Gitsigns preview_hunk<CR>", { desc = "Preview hunk" })
+vim.keymap.set("n", "<leader>hi", "<Cmd>Gitsigns preview_hunk_inline<CR>", { desc = "Preview hunk inline" })
+vim.keymap.set("n", "<leader>hb", function() require("gitsigns").blame_line { full = true } end,
+  { desc = "Blame line" })
+vim.keymap.set("n", "<leader>hd", "<Cmd>Gitsigns diffthis<CR>", { desc = "Diff against index" })
+vim.keymap.set("n", "<leader>hD", "<Cmd>Gitsigns diffthis ~<CR>", { desc = "Diff against last commit" })
+vim.keymap.set("n", "<leader>hq", "<Cmd>Gitsigns setqflist<CR>", { desc = "Hunks to quickfix" })
+vim.keymap.set("n", "<leader>hQ", "<Cmd>Gitsigns setqflist all<CR>", { desc = "Repository hunks to quickfix" })
+vim.keymap.set("n", "<leader>tb", "<Cmd>Gitsigns toggle_current_line_blame<CR>", { desc = "Toggle line blame" })
+vim.keymap.set("n", "<leader>tw", "<Cmd>Gitsigns toggle_word_diff<CR>", { desc = "Toggle word diff" })
+vim.keymap.set({ "o", "x" }, "ih", "<Cmd>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
