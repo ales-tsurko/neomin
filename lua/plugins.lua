@@ -237,4 +237,23 @@ vim.pack.add({
 require("which-key").setup { preset = "modern", delay = 0 }
 -- }}}
 
+-- orgmode - org files, agenda and capture {{{
+vim.pack.add({
+    { src = "https://github.com/nvim-orgmode/orgmode" },
+    { src = "https://github.com/nvim-orgmode/org-bullets.nvim" },
+})
+
+require("orgmode").setup {
+    org_agenda_files = "~/org/**/*",
+    org_default_notes_file = "~/org/index.org",
+    org_todo_keywords = { "TODO", "IN-REVIEW", "|", "DONE" },
+    mappings = {
+        org = require("keybindings").orgmode,
+    },
+}
+
+-- Bullets replace the leading stars, so orgmode's own star hiding stays off.
+require("org-bullets").setup()
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0

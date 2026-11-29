@@ -90,3 +90,20 @@ vim.keymap.set("i", "<C-;>", "<C-o>gcc", { remap = true, desc = "Toggle comment 
 vim.keymap.set("n", "<leader>?", function()
   require("which-key").show({ global = false })
 end, { noremap = true, silent = true, desc = "Buffer Local Keymaps (which-key)" })
+
+-- orgmode applies its mappings during setup, so they cannot use vim.keymap.set.
+return {
+  orgmode = {
+    org_priority_up = "<S-UP>",
+    org_priority_down = "<S-DOWN>",
+    org_todo = "<S-RIGHT>",
+    org_todo_prev = "<S-LEFT>",
+    org_open_at_point = "<CR>",
+    org_do_promote = "<A-LEFT>",
+    org_do_demote = "<A-RIGHT>",
+    org_promote_subtree = "<A-S-LEFT>",
+    org_demote_subtree = "<A-S-RIGHT>",
+    org_move_subtree_up = "<M-UP>",
+    org_move_subtree_down = "<M-DOWN>",
+  },
+}
