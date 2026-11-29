@@ -86,6 +86,55 @@ vim.keymap.set("x", "<C-;>", "gc", { remap = true, desc = "Toggle comment" })
 vim.keymap.set("i", "<D-/>", "<C-o>gcc", { remap = true, desc = "Toggle comment line" })
 vim.keymap.set("i", "<C-;>", "<C-o>gcc", { remap = true, desc = "Toggle comment line" })
 
+-- Insert mode, following VS Code's macOS editing bindings.
+local function move_line(up)
+  pcall(vim.cmd, "move ." .. (up and "-2" or "+1"))
+end
+
+-- Keep the cursor on the original line instead of the copy, like VS Code.
+local function copy_line(up)
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  if pcall(vim.cmd, "copy ." .. (up and "-1" or "")) then
+    vim.api.nvim_win_set_cursor(0, { cursor[1] + (up and 1 or 0), cursor[2] })
+  end
+end
+
+-- Lines
+vim.keymap.set("i", "<D-CR>", "<C-o>o", { desc = "Insert line below" })
+vim.keymap.set("i", "<D-S-CR>", "<C-o>O", { desc = "Insert line above" })
+vim.keymap.set("i", "<M-Up>", function() move_line(true) end, { desc = "Move line up" })
+vim.keymap.set("i", "<M-Down>", function() move_line(false) end, { desc = "Move line down" })
+vim.keymap.set("i", "<M-S-Up>", function() copy_line(true) end, { desc = "Copy line up" })
+vim.keymap.set("i", "<M-S-Down>", function() copy_line(false) end, { desc = "Copy line down" })
+-- Preserve the unnamed register: VS Code's delete line does not cut.
+vim.keymap.set("i", "<D-K>", '<C-o>"_dd', { desc = "Delete line" })
+vim.keymap.set("i", "<D-]>", "<C-t>", { desc = "Indent line" })
+vim.keymap.set("i", "<D-[>", "<C-d>", { desc = "Outdent line" })
+
+-- Caret movement and deletion
+vim.keymap.set("i", "<M-Left>", "<C-Left>", { desc = "Word left" })
+vim.keymap.set("i", "<M-Right>", "<C-Right>", { desc = "Word right" })
+vim.keymap.set("i", "<D-Left>", "<Home>", { desc = "Line start" })
+vim.keymap.set("i", "<D-Right>", "<End>", { desc = "Line end" })
+vim.keymap.set("i", "<D-Up>", "<C-Home>", { desc = "File start" })
+vim.keymap.set("i", "<D-Down>", "<C-End>", { desc = "File end" })
+vim.keymap.set("i", "<M-BS>", "<C-w>", { desc = "Delete word left" })
+vim.keymap.set("i", "<M-Del>", '<C-o>"_dw', { desc = "Delete word right" })
+vim.keymap.set("i", "<D-BS>", "<C-u>", { desc = "Delete to line start" })
+vim.keymap.set("i", "<D-Del>", '<C-o>"_D', { desc = "Delete to line end" })
+vim.keymap.set("i", "<D-z>", "<C-o>u", { desc = "Undo" })
+vim.keymap.set("i", "<D-Z>", "<C-o><C-r>", { desc = "Redo" })
+
+-- View
+vim.keymap.set("i", "<M-z>", function() vim.wo.wrap = not vim.wo.wrap end, { desc = "Toggle word wrap" })
+
+-- Language features (rich languages editing)
+vim.keymap.set("i", "<C-Space>", function() vim.lsp.completion.get() end, { desc = "Trigger completion" })
+vim.keymap.set("i", "<D-i>", function() vim.lsp.completion.get() end, { desc = "Trigger completion" })
+vim.keymap.set("i", "<D-S-Space>", function() vim.lsp.buf.signature_help() end, { desc = "Parameter hints" })
+vim.keymap.set("i", "<D-.>", function() vim.lsp.buf.code_action() end, { desc = "Quick fix" })
+vim.keymap.set("i", "<M-S-f>", function() vim.lsp.buf.format() end, { desc = "Format document" })
+
 -- Help
 vim.keymap.set("n", "<leader>?", function()
   require("which-key").show({ global = false })
