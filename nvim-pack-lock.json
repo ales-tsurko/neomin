@@ -8,6 +8,10 @@
       "rev": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3",
       "src": "https://github.com/akinsho/bufferline.nvim"
     },
+    "dropbar.nvim": {
+      "rev": "3b82a6fe9a3b600c7f897df90a562ff44f58f4f5",
+      "src": "https://github.com/Bekaboo/dropbar.nvim"
+    },
     "fff": {
       "rev": "eb584015bb6bb77a3f93e84520a8e47379ab8435",
       "src": "https://github.com/dmtrKovalenko/fff"

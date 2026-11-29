@@ -67,4 +67,12 @@ vim.pack.add({
 })
 -- }}}
 
+-- dropbar - IDE-like breadcrumbs {{{
+vim.pack.add({
+  { src = "https://github.com/Bekaboo/dropbar.nvim" },
+})
+
+require("dropbar").setup()
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0
