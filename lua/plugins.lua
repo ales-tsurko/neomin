@@ -69,6 +69,16 @@ vim.pack.add({
 require("gitsigns").setup()
 -- }}}
 
+-- nvim-bqf - better quickfix window {{{
+vim.pack.add({
+    { src = "https://github.com/kevinhwang91/nvim-bqf" },
+})
+
+require("bqf").setup {
+    auto_resize_height = true,
+}
+-- }}}
+
 -- bufferline - buffer tabs with workspace indicators {{{
 vim.pack.add({
     { src = "https://github.com/akinsho/bufferline.nvim" },
