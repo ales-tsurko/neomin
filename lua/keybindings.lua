@@ -85,3 +85,8 @@ vim.keymap.set("n", "<C-;>", "gcc", { remap = true, desc = "Toggle comment line"
 vim.keymap.set("x", "<C-;>", "gc", { remap = true, desc = "Toggle comment" })
 vim.keymap.set("i", "<D-/>", "<C-o>gcc", { remap = true, desc = "Toggle comment line" })
 vim.keymap.set("i", "<C-;>", "<C-o>gcc", { remap = true, desc = "Toggle comment line" })
+
+-- Help
+vim.keymap.set("n", "<leader>?", function()
+  require("which-key").show({ global = false })
+end, { noremap = true, silent = true, desc = "Buffer Local Keymaps (which-key)" })

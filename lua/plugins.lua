@@ -229,4 +229,12 @@ vim.diagnostic.config {
 }
 -- }}}
 
+-- which-key - keymap hints {{{
+vim.pack.add({
+    { src = "https://github.com/folke/which-key.nvim" },
+})
+
+require("which-key").setup { preset = "modern", delay = 0 }
+-- }}}
+
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0
