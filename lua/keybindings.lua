@@ -50,6 +50,9 @@ vim.keymap.set("n", "<leader>cf", function() vim.lsp.buf.format() end, { desc = 
 vim.keymap.set("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
 vim.keymap.set("n", "<leader>dq", vim.diagnostic.setqflist, { desc = "Diagnostics quickfix" })
 
+-- Markdown (render-markdown)
+vim.keymap.set("n", "<leader>tm", "<Cmd>RenderMarkdown toggle<CR>", { desc = "Toggle markdown rendering" })
+
 -- Git (gitsigns)
 local function nav_hunk(key, direction)
   if vim.wo.diff then

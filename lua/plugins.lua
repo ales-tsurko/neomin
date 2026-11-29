@@ -237,6 +237,23 @@ vim.pack.add({
 require("which-key").setup { preset = "modern", delay = 0 }
 -- }}}
 
+-- render-markdown - rich markdown rendering {{{
+vim.pack.add({
+  { src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
+}, { load = true })
+
+require("render-markdown").setup {
+  -- Native LSP completion is enabled for every attached server.
+  completions = { lsp = { enabled = true } },
+}
+-- }}}
+
+-- follow-md-links - open links under the cursor with <CR> {{{
+vim.pack.add({
+  { src = "https://github.com/jghauser/follow-md-links.nvim" },
+}, { load = true })
+-- }}}
+
 -- orgmode - org files, agenda and capture {{{
 vim.pack.add({
   { src = "https://github.com/nvim-orgmode/orgmode" },
