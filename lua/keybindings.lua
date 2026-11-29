@@ -82,6 +82,10 @@ vim.keymap.set("n", "<leader>tb", "<Cmd>Gitsigns toggle_current_line_blame<CR>",
 vim.keymap.set("n", "<leader>tw", "<Cmd>Gitsigns toggle_word_diff<CR>", { desc = "Toggle word diff" })
 vim.keymap.set({ "o", "x" }, "ih", "<Cmd>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
 
+-- Git review (diffview+)
+vim.keymap.set("n", "<leader>gd", "<Cmd>DiffviewOpen<CR>", { desc = "Review changes" })
+vim.keymap.set("n", "<leader>gh", "<Cmd>DiffviewFileHistory %<CR>", { desc = "File history" })
+
 -- Comments (native, see :help commenting)
 -- `gcc` and `gc` are mappings, so the RHS must be remapped.
 vim.keymap.set("n", "<C-;>", "gcc", { remap = true, desc = "Toggle comment line" })

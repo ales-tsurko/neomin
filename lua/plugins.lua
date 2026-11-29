@@ -78,6 +78,20 @@ require("gitsigns").setup {
 }
 -- }}}
 
+-- diffview+ - git diff, history, and merge resolution {{{
+vim.pack.add({
+  { src = "https://github.com/dlyongemallo/diffview-plus.nvim" },
+}, { load = true })
+
+require("diffview").setup {
+  view = {
+    default = { layout = "diff1_inline" },
+    file_history = { layout = "diff1_inline" },
+    cycle_layouts = { default = { "diff1_inline", "diff2_vertical" } },
+  },
+}
+-- }}}
+
 -- nvim-bqf - better quickfix window {{{
 vim.pack.add({
   { src = "https://github.com/kevinhwang91/nvim-bqf" },
