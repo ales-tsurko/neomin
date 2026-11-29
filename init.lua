@@ -1,4 +1,5 @@
 require "keybindings"
 require "settings"
+require "completion"
 require "filetype"
 require "plugins"

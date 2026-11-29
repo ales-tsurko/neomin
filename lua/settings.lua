@@ -28,13 +28,6 @@ set_options {
   showmatch = true,  -- Briefly jump to the matching bracket
 }
 
--- Completion
-set_options {
-  autocomplete = true,
-  completeopt = { "menuone", "preview" },
-  wildmode = "longest:full,full",
-}
-
 -- Appearance
 set_options {
   termguicolors = true, -- Enable 24-bit RGB colors
