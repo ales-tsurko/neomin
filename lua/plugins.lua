@@ -16,7 +16,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 
 vim.pack.add({
   { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
-}, { load = true })
+})
 
 local treesitter = require("nvim-treesitter")
 treesitter.setup()
@@ -81,7 +81,7 @@ require("gitsigns").setup {
 -- diffview+ - git diff, history, and merge resolution {{{
 vim.pack.add({
   { src = "https://github.com/dlyongemallo/diffview-plus.nvim" },
-}, { load = true })
+})
 
 require("diffview").setup {
   view = {
@@ -189,21 +189,15 @@ vim.pack.add({
 require("sort").setup { mappings = false }
 -- }}}
 
--- nvim-lspconfig - language server configurations {{{
+-- LSP - language servers installed by Mason {{{
 vim.pack.add({
   { src = "https://github.com/neovim/nvim-lspconfig" },
-})
--- }}}
-
--- mason - installs the language servers {{{
-vim.pack.add({
   { src = "https://github.com/mason-org/mason.nvim" },
   { src = "https://github.com/mason-org/mason-lspconfig.nvim" },
 })
 
 require("mason").setup()
 
--- Servers used by the original config, minus efm (it had no formatters configured).
 require("mason-lspconfig").setup {
   ensure_installed = {
     "elixirls",
@@ -218,42 +212,6 @@ require("mason-lspconfig").setup {
 }
 -- }}}
 
--- Diagnostics {{{
-local sign_text = {
-  [vim.diagnostic.severity.ERROR] = "\u{F057}",
-  [vim.diagnostic.severity.WARN] = "\u{F071}",
-  [vim.diagnostic.severity.INFO] = "\u{F05A}",
-  [vim.diagnostic.severity.HINT] = "\u{F0335}",
-}
-
-local sign_hl = {
-  [vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
-  [vim.diagnostic.severity.WARN] = "DiagnosticSignWarn",
-  [vim.diagnostic.severity.INFO] = "DiagnosticSignInfo",
-  [vim.diagnostic.severity.HINT] = "DiagnosticSignHint",
-}
-
-vim.diagnostic.config {
-  virtual_text = true,
-  severity_sort = true,
-  signs = { text = sign_text },
-  status = {
-    -- Drop the default colon in "icon:1"; "icon 1" reads cleaner.
-    format = function(counts)
-      local parts = {}
-      for severity = 1, #vim.diagnostic.severity do
-        local count = counts[severity]
-        if count then
-          parts[#parts + 1] = ("%%#%s#%s %d%%##"):format(sign_hl[severity], sign_text[severity], count)
-        end
-      end
-      return table.concat(parts, " ")
-    end,
-  },
-  float = { border = "rounded", source = true },
-}
--- }}}
-
 -- which-key - keymap hints {{{
 vim.pack.add({
   { src = "https://github.com/folke/which-key.nvim" },
@@ -265,7 +223,7 @@ require("which-key").setup { preset = "modern", delay = 0 }
 -- render-markdown - rich markdown rendering {{{
 vim.pack.add({
   { src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
-}, { load = true })
+})
 
 require("render-markdown").setup {
   -- Native LSP completion is enabled for every attached server.
@@ -276,7 +234,7 @@ require("render-markdown").setup {
 -- follow-md-links - open links under the cursor with <CR> {{{
 vim.pack.add({
   { src = "https://github.com/jghauser/follow-md-links.nvim" },
-}, { load = true })
+})
 -- }}}
 
 -- orgmode - org files, agenda and capture {{{
@@ -285,12 +243,28 @@ vim.pack.add({
   { src = "https://github.com/nvim-orgmode/org-bullets.nvim" },
 })
 
+-- orgmode applies these itself during setup, so they cannot use vim.keymap.set.
 require("orgmode").setup {
   org_agenda_files = "~/org/**/*",
   org_default_notes_file = "~/org/index.org",
   org_todo_keywords = { "TODO", "IN-REVIEW", "|", "DONE" },
   mappings = {
-    org = require("keybindings").orgmode,
+    org = {
+      org_priority_up = "<S-UP>",
+      org_priority_down = "<S-DOWN>",
+      -- These orgmode defaults use the same keys; disable them so priority wins.
+      org_timestamp_up_day = false,
+      org_timestamp_down_day = false,
+      org_todo = "<S-RIGHT>",
+      org_todo_prev = "<S-LEFT>",
+      org_open_at_point = "<CR>",
+      org_do_promote = "<A-LEFT>",
+      org_do_demote = "<A-RIGHT>",
+      org_promote_subtree = "<A-S-LEFT>",
+      org_demote_subtree = "<A-S-RIGHT>",
+      org_move_subtree_up = "<M-UP>",
+      org_move_subtree_down = "<M-DOWN>",
+    },
   },
 }
 

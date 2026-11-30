@@ -1,15 +1,5 @@
--- Native autocomplete driven by 'complete' sources:
--- o = LSP (default omnifunc), . = current buffer, w/b = other windows/buffers.
-vim.opt.autocomplete = true
-vim.opt.complete = "o,.^9,w^5,b^5"
--- 'autocomplete' implies noselect, but LSP completion (which calls complete() async) ignores the
--- implicit flag and inserts the first match while typing. Keep noselect explicit.
-vim.opt.completeopt = { "menuone", "popup", "fuzzy", "noselect" }
-vim.opt.infercase = true -- Adjust completion case to the typed text
-vim.opt.pumborder = "solid"
-local menu_blend, docs_blend = 0, 10
-vim.opt.pumblend = menu_blend
-
+-- Completion popup styling for the native menu configured in lua/settings.lua.
+local docs_blend = 10
 local min_contrast = 4.5
 
 -- Completion colors are derived from the active theme's highlight groups, so a colorscheme
@@ -123,7 +113,7 @@ local function setup_completion_theme()
   vim.api.nvim_set_hl(0, "PmenuExtraSel", { fg = selected_fg, bg = selected_bg })
   vim.api.nvim_set_hl(0, "PmenuMatch", { fg = accent_fg, bold = true })
   vim.api.nvim_set_hl(0, "PmenuMatchSel", { fg = selected_accent, bg = selected_bg, bold = true })
-  vim.api.nvim_set_hl(0, "PmenuBorder", { bg = menu_bg, blend = menu_blend })
+  vim.api.nvim_set_hl(0, "PmenuBorder", { bg = menu_bg, blend = vim.o.pumblend })
   vim.api.nvim_set_hl(0, "CompletionDocs", { fg = docs_fg, bg = docs_bg })
   vim.api.nvim_set_hl(0, "CompletionDocsPadding", { bg = docs_bg })
 end
@@ -258,34 +248,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- Command-line autocompletion
-vim.opt.wildmode = "noselect:lastused,full"
-vim.opt.wildoptions = "pum,fuzzy"
-
 vim.api.nvim_create_autocmd("CmdlineChanged", {
   pattern = { ":", "/", "?" },
   callback = function()
     vim.fn.wildtrigger()
   end,
 })
-
--- Jump through snippets on Tab first, otherwise move through the completion menu.
-local function tab_or_pum(direction, pum_key, fallback)
-  return function()
-    if vim.snippet.active({ direction = direction }) then
-      return ("<Cmd>lua vim.snippet.jump(%d)<CR>"):format(direction)
-    elseif vim.fn.pumvisible() == 1 then
-      return pum_key
-    end
-    return fallback
-  end
-end
-
-vim.keymap.set({ "i", "s" }, "<Tab>", tab_or_pum(1, "<C-n>", "<Tab>"),
-  { expr = true, silent = true, desc = "Next completion or snippet" })
-vim.keymap.set({ "i", "s" }, "<S-Tab>", tab_or_pum(-1, "<C-p>", "<S-Tab>"),
-  { expr = true, silent = true, desc = "Previous completion or snippet" })
-
--- Confirm only when an item is selected; otherwise Enter is a newline.
-vim.keymap.set("i", "<CR>", function()
-  return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<C-y>" or "<CR>"
-end, { expr = true, desc = "Accept completion" })

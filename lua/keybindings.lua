@@ -1,7 +1,3 @@
--- set the leader key
-vim.g.mapleader = " "
-vim.g.maplocalleader = " "
-
 -- Search the word under the cursor without jumping to the next match.
 vim.keymap.set("n", "*", ":keepjumps normal! mi*`i<CR>", { desc = "Search word" })
 
@@ -161,24 +157,24 @@ vim.keymap.set("i", "<D-S-Space>", function() vim.lsp.buf.signature_help() end, 
 vim.keymap.set("i", "<D-.>", function() vim.lsp.buf.code_action() end, { desc = "Quick fix" })
 vim.keymap.set("i", "<M-S-f>", function() vim.lsp.buf.format() end, { desc = "Format document" })
 
+-- Completion: Tab jumps through snippets first, then through the completion menu.
+local function tab_or_pum(direction, pum_key, fallback)
+  return function()
+    if vim.snippet.active({ direction = direction }) then
+      return ("<Cmd>lua vim.snippet.jump(%d)<CR>"):format(direction)
+    elseif vim.fn.pumvisible() == 1 then
+      return pum_key
+    end
+    return fallback
+  end
+end
+
+vim.keymap.set({ "i", "s" }, "<Tab>", tab_or_pum(1, "<C-n>", "<Tab>"),
+  { expr = true, silent = true, desc = "Next completion or snippet" })
+vim.keymap.set({ "i", "s" }, "<S-Tab>", tab_or_pum(-1, "<C-p>", "<S-Tab>"),
+  { expr = true, silent = true, desc = "Previous completion or snippet" })
+
 -- Help
 vim.keymap.set("n", "<leader>?", function()
   require("which-key").show({ global = false })
 end, { noremap = true, silent = true, desc = "Buffer Local Keymaps (which-key)" })
-
--- orgmode applies its mappings during setup, so they cannot use vim.keymap.set.
-return {
-  orgmode = {
-    org_priority_up = "<S-UP>",
-    org_priority_down = "<S-DOWN>",
-    org_todo = "<S-RIGHT>",
-    org_todo_prev = "<S-LEFT>",
-    org_open_at_point = "<CR>",
-    org_do_promote = "<A-LEFT>",
-    org_do_demote = "<A-RIGHT>",
-    org_promote_subtree = "<A-S-LEFT>",
-    org_demote_subtree = "<A-S-RIGHT>",
-    org_move_subtree_up = "<M-UP>",
-    org_move_subtree_down = "<M-DOWN>",
-  },
-}

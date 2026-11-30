@@ -1,6 +1,6 @@
 -- Flat, plugin-free statusline. Color is reserved for the mode, diagnostics,
 -- and the LSP button's transient feedback.
-local lsp_switch = require "lsp-switch"
+local lsp_switch = require "lib.lsp-switch"
 
 local lsp_icons = { on = "\u{f06a5}", off = "\u{f06a6}" }
 local lsp_hovered = false
@@ -79,7 +79,7 @@ local function lsp_button()
   elseif lsp_hovered then
     group = "StatusLineLspHover"
   end
-  return ("%%#%s#%%@v:lua.require'statusline'.lsp_click@ %s %%X%%##"):format(group, lsp_icon())
+  return ("%%#%s#%%@v:lua.require'lib.statusline'.lsp_click@ %s %%X%%##"):format(group, lsp_icon())
 end
 
 local function lsp_click()
@@ -120,7 +120,7 @@ local function render()
   return " " .. left .. "%=" .. right .. " "
 end
 
-vim.opt.statusline = "%!v:lua.require'statusline'.render()"
+vim.opt.statusline = "%!v:lua.require'lib.statusline'.render()"
 vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE", fg = "Grey" })
 vim.api.nvim_set_hl(0, "StatusLineFile", { link = "Normal" })
 vim.api.nvim_set_hl(0, "StatusLineLspHover", {
@@ -128,8 +128,11 @@ vim.api.nvim_set_hl(0, "StatusLineLspHover", {
   bg = vim.api.nvim_get_hl(0, { name = "Visual" }).bg,
 })
 vim.api.nvim_set_hl(0, "StatusLineLspPress", { reverse = true })
--- Click regions have no hover state; track it from mouse moves.
-vim.keymap.set({ "n", "i", "v" }, "<MouseMove>", lsp_hover, { silent = true, desc = "Statusline hover" })
+
+-- Click regions have no hover state; track it from mouse moves. This is an
+-- internal statusline hook, so it lives here rather than in keybindings.lua.
+vim.keymap.set({ "n", "i", "v" }, "<MouseMove>", lsp_hover,
+  { silent = true, desc = "Statusline hover" })
 
 -- Bold copies of the diagnostic groups, used for the mode indicator.
 -- Snapshot at startup: restart after changing the colorscheme.
