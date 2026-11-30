@@ -7,15 +7,15 @@ vim.opt.complete = "o,.^9,w^5,b^5"
 vim.opt.completeopt = { "menuone", "popup", "fuzzy", "noselect" }
 vim.opt.infercase = true -- Adjust completion case to the typed text
 vim.opt.pumborder = "solid"
-local menu_blend = 0
-local docs_blend = 10
+local menu_blend, docs_blend = 0, 10
 vim.opt.pumblend = menu_blend
+
+local min_contrast = 4.5
 
 -- Completion colors are derived from the active theme's highlight groups, so a colorscheme
 -- change restyles the menu and docs instead of leaving an unrelated palette behind.
 local function hl(name)
-  local ok, attrs = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
-  return ok and attrs or {}
+  return vim.api.nvim_get_hl(0, { name = name, link = false })
 end
 
 local function mix(from, to, amount)
@@ -52,23 +52,21 @@ local function readable(fg, bg, fallback)
     return fg or fallback
   end
   local best, best_ratio = fg, contrast(fg, bg)
-  if best_ratio >= 4.5 then
-    return fg
+  if best_ratio >= min_contrast or not fallback then
+    return best
   end
-  if fallback then
-    local fallback_ratio = contrast(fallback, bg)
-    if fallback_ratio > best_ratio then
-      best, best_ratio = fallback, fallback_ratio
+  local fallback_ratio = contrast(fallback, bg)
+  if fallback_ratio > best_ratio then
+    best, best_ratio = fallback, fallback_ratio
+  end
+  for step = 1, 4 do
+    local candidate = mix(fg, fallback, step / 4)
+    local candidate_ratio = contrast(candidate, bg)
+    if candidate_ratio >= min_contrast then
+      return candidate
     end
-    for step = 1, 4 do
-      local candidate = mix(fg, fallback, step / 4)
-      local candidate_ratio = contrast(candidate, bg)
-      if candidate_ratio >= 4.5 then
-        return candidate
-      end
-      if candidate_ratio > best_ratio then
-        best, best_ratio = candidate, candidate_ratio
-      end
+    if candidate_ratio > best_ratio then
+      best, best_ratio = candidate, candidate_ratio
     end
   end
   return best
@@ -92,10 +90,10 @@ local function setup_completion_theme()
   if selected_bg == menu_bg then
     selected_bg = mix(menu_bg, normal_bg or menu_fg, 0.2)
   end
-  if normal_bg and contrast(selected_fg, selected_bg) < 4.5 then
+  if normal_bg and contrast(selected_fg, selected_bg) < min_contrast then
     for step = 1, 8 do
       local candidate = mix(selected_bg, normal_bg, step * 0.1)
-      if contrast(selected_fg, candidate) >= 4.5 then
+      if contrast(selected_fg, candidate) >= min_contrast then
         selected_bg = candidate
         break
       end
@@ -143,33 +141,28 @@ local function style_completion_docs()
     local cfg = vim.api.nvim_win_get_config(win)
     if cfg.relative == "editor" and cfg.focusable == false then
       local buf = vim.api.nvim_win_get_buf(win)
-      if cfg.border == "solid" and vim.bo[buf].filetype == "markdown" then
+      local filetype = vim.bo[buf].filetype
+      local native = cfg.border == "none" and filetype == ""
+      if native or (cfg.border == "solid" and filetype == "markdown") then
+        if native then
+          cfg.border = "solid"
+          vim.bo[buf].filetype = "markdown"
+          vim.wo[win].wrap = true
+          vim.wo[win].linebreak = true
+          vim.wo[win].spell = false
+        end
+        local width = math.min(math.max(cfg.width, 36), vim.o.columns - cfg.col - 2)
+        local height = math.max(cfg.height, 6)
+        if native or width ~= cfg.width or height ~= cfg.height then
+          cfg.width, cfg.height = width, height
+          vim.api.nvim_win_set_config(win, cfg)
+        end
         if vim.wo[win].winhighlight ~= docs_winhighlight then
           vim.wo[win].winhighlight = docs_winhighlight
         end
         if vim.wo[win].winblend ~= docs_blend then
           vim.wo[win].winblend = docs_blend
         end
-        local width = math.max(cfg.width, 36)
-        local height = math.max(cfg.height, 6)
-        if cfg.width ~= width or cfg.height ~= height then
-          cfg.width = math.min(width, vim.o.columns - cfg.col - 2)
-          cfg.height = height
-          vim.api.nvim_win_set_config(win, cfg)
-        end
-        return true
-      end
-      if cfg.border == "none" and vim.bo[buf].filetype == "" then
-        cfg.border = "solid"
-        cfg.width = math.min(math.max(cfg.width, 36), vim.o.columns - cfg.col - 2)
-        cfg.height = math.max(cfg.height, 6)
-        vim.api.nvim_win_set_config(win, cfg)
-        vim.wo[win].winhighlight = docs_winhighlight
-        vim.wo[win].winblend = docs_blend
-        vim.wo[win].wrap = true
-        vim.wo[win].linebreak = true
-        vim.bo[buf].filetype = "markdown"
-        vim.wo[win].spell = false
         return true
       end
     end
@@ -178,8 +171,8 @@ local function style_completion_docs()
 end
 
 local function poll_completion_docs()
-  if vim.fn.pumvisible() == 0 then
-    docs_polling = false
+  docs_polling = vim.fn.pumvisible() ~= 0
+  if not docs_polling then
     return
   end
   style_completion_docs()
@@ -192,6 +185,75 @@ vim.api.nvim_create_autocmd("CompleteChanged", {
       docs_polling = true
       poll_completion_docs()
     end
+  end,
+})
+
+-- LSP completion
+-- Opt-in in 0.12; trigger it from the server's trigger characters.
+-- Kind text in the menu reads as a word; icons are faster to scan than "Function"/"Variable".
+-- The icon inherits the theme-derived PmenuKind/PmenuKindSel colors above.
+local completion_kind_icons = {
+  Text = "\u{F027F}",
+  Method = "\u{F01A7}",
+  Function = "\u{F0295}",
+  Constructor = "\u{F423}",
+  Field = "\u{F0722}",
+  Variable = "\u{F002B}",
+  Class = "\u{F0831}",
+  Interface = "\u{F0E8}",
+  Module = "\u{F487}",
+  Property = "\u{F0722}",
+  Unit = "\u{F046D}",
+  Value = "\u{F03A0}",
+  Enum = "\u{F15D}",
+  Keyword = "\u{F030B}",
+  Snippet = "\u{F44F}",
+  Color = "\u{F03D8}",
+  File = "\u{F0219}",
+  Reference = "\u{F0207}",
+  Folder = "\u{F024B}",
+  EnumMember = "\u{F15D}",
+  Constant = "\u{F03FF}",
+  Struct = "\u{F0645}",
+  Event = "\u{F0E7}",
+  Operator = "\u{F0195}",
+  TypeParameter = "\u{F0284}",
+}
+
+-- render-markdown runs an in-process server that answers synchronously. Native completion
+-- then calls complete() inside omnifunc and fails with E565. Defer those responses.
+local deferred_completion = setmetatable({}, { __mode = "k" })
+
+local function defer_completions(client)
+  if client.name ~= "render-markdown" or deferred_completion[client.rpc] then
+    return
+  end
+  deferred_completion[client.rpc] = true
+  local request = client.rpc.request
+  client.rpc.request = function(method, params, callback, notify_reply_callback)
+    if method ~= "textDocument/completion" then
+      return request(method, params, callback, notify_reply_callback)
+    end
+    return request(method, params, function(err, result, request_id)
+      vim.schedule(function()
+        callback(err, result, request_id)
+      end)
+    end, notify_reply_callback)
+  end
+end
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+    defer_completions(client)
+    vim.lsp.completion.enable(true, client.id, ev.buf, {
+      autotrigger = true,
+      convert = function(item)
+        local kind = vim.lsp.protocol.CompletionItemKind[item.kind]
+        local icon = kind and completion_kind_icons[kind]
+        return icon and { kind = icon } or {}
+      end,
+    })
   end,
 })
 
