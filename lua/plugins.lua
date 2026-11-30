@@ -265,16 +265,36 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- }}}
 
 -- Diagnostics {{{
+local sign_text = {
+  [vim.diagnostic.severity.ERROR] = "\u{F057}",
+  [vim.diagnostic.severity.WARN] = "\u{F071}",
+  [vim.diagnostic.severity.INFO] = "\u{F05A}",
+  [vim.diagnostic.severity.HINT] = "\u{F0335}",
+}
+
+local sign_hl = {
+  [vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
+  [vim.diagnostic.severity.WARN] = "DiagnosticSignWarn",
+  [vim.diagnostic.severity.INFO] = "DiagnosticSignInfo",
+  [vim.diagnostic.severity.HINT] = "DiagnosticSignHint",
+}
+
 vim.diagnostic.config {
   virtual_text = true,
   severity_sort = true,
-  signs = {
-    text = {
-      [vim.diagnostic.severity.ERROR] = "\u{F057}",
-      [vim.diagnostic.severity.WARN] = "\u{F071}",
-      [vim.diagnostic.severity.INFO] = "\u{F05A}",
-      [vim.diagnostic.severity.HINT] = "\u{F0335}",
-    },
+  signs = { text = sign_text },
+  status = {
+    -- Drop the default colon in "icon:1"; "icon 1" reads cleaner.
+    format = function(counts)
+      local parts = {}
+      for severity = 1, #vim.diagnostic.severity do
+        local count = counts[severity]
+        if count then
+          parts[#parts + 1] = ("%%#%s#%s %d%%##"):format(sign_hl[severity], sign_text[severity], count)
+        end
+      end
+      return table.concat(parts, " ")
+    end,
   },
   float = { border = "rounded", source = true },
 }
