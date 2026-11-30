@@ -1,7 +1,7 @@
 # Neomin
 
 A small, native-first Neovim configuration. Neovim is meant to be the text
-editor in a terminal-based workflow, not a full IDE; file navigation, terminals,
+editor in a terminal-based workflow, not a full IDE. File navigation, terminals,
 agents, and code review are handled by surrounding tools.
 
 Requires Neovim 0.12+ and uses the built-in `vim.pack` package manager.
@@ -11,11 +11,13 @@ Requires Neovim 0.12+ and uses the built-in `vim.pack` package manager.
 
 ## Usage
 
+It can live besides your normal config.
+
 ```sh
 NVIM_APPNAME=neomin nvim
 ```
 
-This repository is `~/.config/neomin`; plugin state lives in the usual Neovim
+This repository is `~/.config/neomin`, plugin state lives in the usual Neovim
 data directories for that app name.
 
 
