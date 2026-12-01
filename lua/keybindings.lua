@@ -18,6 +18,9 @@ end, { desc = "Grep current buffer" })
 vim.keymap.set({ "n", "x" }, "<leader>fw", function() require("fff").live_grep_under_cursor() end,
   { desc = "Grep word or selection" })
 
+-- File browser (oil)
+vim.keymap.set({ "n", "i" }, "<A-Tab>", "<Cmd>OilToggle<CR>", { desc = "Toggle file browser" })
+
 -- Sorting (sort.nvim)
 local sort_mappings = {
   { "s", "", "Sort current line or selection" },

@@ -62,6 +62,22 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 -- }}}
 
+-- image.nvim - kitty graphics images in markdown and image files {{{
+vim.pack.add({
+  { src = "https://github.com/3rd/image.nvim" },
+})
+
+require("image").setup {
+  integrations = {
+    markdown = { enabled = true },
+    asciidoc = { enabled = false },
+    neorg = { enabled = false },
+    syslang = { enabled = false },
+    typst = { enabled = false },
+  },
+}
+-- }}}
+
 -- gitsigns - git hunk signs and actions {{{
 vim.pack.add({
   { src = "https://github.com/lewis6991/gitsigns.nvim" },
@@ -156,6 +172,122 @@ vim.g.fff = {
 vim.pack.add({
   { src = "https://github.com/dmtrKovalenko/fff" },
 })
+-- }}}
+
+-- oil - file browser in a split {{{
+vim.pack.add({
+  { src = "https://github.com/stevearc/oil.nvim" },
+})
+
+local oil = require("oil")
+local oil_editor_win
+local oil_opening = false
+
+-- Windows owned by the browser: oil directories and oil's preview.
+local function oil_windows()
+  local wins = {}
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if vim.bo[buf].filetype == "oil" or vim.w[win].oil_preview then
+      wins[#wins + 1] = win
+    end
+  end
+  return wins
+end
+
+local function oil_close()
+  for _, win in ipairs(oil_windows()) do
+    if vim.api.nvim_win_is_valid(win) then
+      pcall(vim.api.nvim_win_close, win, true)
+    end
+  end
+  if oil_editor_win and vim.api.nvim_win_is_valid(oil_editor_win) then
+    vim.api.nvim_set_current_win(oil_editor_win)
+  end
+end
+
+-- Closing while oil is still loading makes it restore focus to a window that is
+-- already gone, so ignore toggles until the browser finishes opening.
+local function oil_request_close()
+  if not oil_opening then
+    oil_close()
+  end
+end
+
+local function oil_select()
+  if oil_opening then
+    return
+  end
+  local editor_win = oil_editor_win
+  oil.select({}, function(err)
+    if err then
+      return
+    end
+    local buf = vim.api.nvim_get_current_buf()
+    local browser_win = vim.api.nvim_get_current_win()
+    -- Directories stay in the browser; only files return to the editor.
+    if vim.bo[buf].filetype == "oil" then
+      return
+    end
+    if not (editor_win and vim.api.nvim_win_is_valid(editor_win)) then
+      return
+    end
+    vim.api.nvim_win_set_buf(editor_win, buf)
+    oil_close()
+    if browser_win ~= editor_win and vim.api.nvim_win_is_valid(browser_win) then
+      pcall(vim.api.nvim_win_close, browser_win, true)
+    end
+    vim.api.nvim_set_current_win(editor_win)
+  end)
+end
+
+local function oil_toggle()
+  if oil_opening then
+    return
+  end
+  if #oil_windows() > 0 then
+    oil_request_close()
+    return
+  end
+  oil_editor_win = vim.api.nvim_get_current_win()
+  oil_opening = true
+  vim.cmd("topleft 20split")
+  oil.open(nil, nil, function()
+    if not oil.get_cursor_entry() then
+      oil_opening = false
+      return
+    end
+    oil.open_preview(nil, function()
+      oil_opening = false
+    end)
+  end)
+end
+
+vim.api.nvim_create_user_command("OilToggle", oil_toggle, { desc = "Toggle the oil file browser" })
+
+oil.setup {
+  default_file_explorer = true,
+  columns = { "icon", "permissions", "mtime", "size" },
+  delete_to_trash = true,
+  skip_confirm_for_simple_edits = true,
+  -- image.nvim only draws real image buffers, so load them for the preview.
+  preview_win = { preview_method = "load" },
+  keymaps = {
+    ["<CR>"] = oil_select,
+    ["<C-p>"] = "actions.preview",
+    ["q"] = oil_request_close,
+    ["<C-c>"] = oil_request_close,
+    ["-"] = "actions.parent",
+    ["_"] = "actions.open_cwd",
+    ["`"] = "actions.cd",
+    ["~"] = { "actions.cd", opts = { scope = "tab" } },
+    ["gs"] = "actions.change_sort",
+    ["gx"] = "actions.open_external",
+    ["g."] = "actions.toggle_hidden",
+    ["g\\"] = "actions.toggle_trash",
+  },
+  view_options = { show_hidden = true },
+}
 -- }}}
 
 -- dropbar - IDE-like breadcrumbs {{{
