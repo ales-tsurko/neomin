@@ -19,6 +19,12 @@ NVIM_APPNAME=neomin nvim
 This repository is `~/.config/neomin`, plugin state lives in the usual Neovim
 data directories for that app name.
 
+Sessions are per directory. A bare `nmin` restores the last session for the
+current directory, saves it after layout changes, and saves it again on exit.
+`:SessionSave` writes the current layout now, and `:SessionLoad` saves the active
+session before switching to the one for the current directory. Starting with a
+file argument stays transient: it neither restores nor saves a session.
+
 
 
 
@@ -32,7 +38,7 @@ data directories for that app name.
 | `lua/filetype.lua` | Per-filetype options: widths, wrapping, indentation. |
 | `lua/plugins.lua` | Plugins and setup. |
 | `lua/theme.lua` | Colorscheme. |
-| `lua/lib/` | Support code for the statusline, LSP switch, and terminal toggle. It is plumbing: change it only when that feature needs changing. |
+| `lua/lib/` | Support code for sessions, the statusline, LSP switch, and terminal toggle. It is plumbing: change it only when that feature needs changing. |
 
 The statusline has a clickable LSP indicator at the far right, it toggles all
 language servers (`:LspToggle` does the same).
