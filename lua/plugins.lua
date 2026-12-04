@@ -50,7 +50,6 @@ treesitter.install {
   "wgsl",
   "yaml",
   -- "nu",
-  -- "org",
 }
 
 vim.api.nvim_create_autocmd("FileType", {
@@ -375,41 +374,6 @@ require("render-markdown").setup {
 vim.pack.add({
   { src = "https://github.com/jghauser/follow-md-links.nvim" },
 })
--- }}}
-
--- orgmode - org files, agenda and capture {{{
-vim.pack.add({
-  { src = "https://github.com/nvim-orgmode/orgmode" },
-  { src = "https://github.com/nvim-orgmode/org-bullets.nvim" },
-})
-
--- orgmode applies these itself during setup, so they cannot use vim.keymap.set.
-require("orgmode").setup {
-  org_agenda_files = "~/org/**/*",
-  org_default_notes_file = "~/org/index.org",
-  org_todo_keywords = { "TODO", "IN-REVIEW", "|", "DONE" },
-  mappings = {
-    org = {
-      org_priority_up = "<S-UP>",
-      org_priority_down = "<S-DOWN>",
-      -- These orgmode defaults use the same keys; disable them so priority wins.
-      org_timestamp_up_day = false,
-      org_timestamp_down_day = false,
-      org_todo = "<S-RIGHT>",
-      org_todo_prev = "<S-LEFT>",
-      org_open_at_point = "<CR>",
-      org_do_promote = "<A-LEFT>",
-      org_do_demote = "<A-RIGHT>",
-      org_promote_subtree = "<A-S-LEFT>",
-      org_demote_subtree = "<A-S-RIGHT>",
-      org_move_subtree_up = "<M-UP>",
-      org_move_subtree_down = "<M-DOWN>",
-    },
-  },
-}
-
--- Bullets replace the leading stars, so orgmode's own star hiding stays off.
-require("org-bullets").setup()
 -- }}}
 
 -- vim:tabstop=2 shiftwidth=2 syntax=lua foldmethod=marker foldlevelstart=0
