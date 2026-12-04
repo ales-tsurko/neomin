@@ -104,6 +104,15 @@ local function lsp_hover()
   end
 end
 
+-- A terminal buffer's name is its full term:// URI, and the filetype already
+-- says "terminal", so leave the name out.
+local function filename()
+  if vim.bo.buftype == "terminal" then
+    return ""
+  end
+  return "%#StatusLineFile#%<%f%( %m%)%##"
+end
+
 local function join(parts)
   local out = {}
   for _, part in ipairs(parts) do
@@ -115,13 +124,15 @@ local function join(parts)
 end
 
 local function render()
-  local left = join { mode(), cwd(), branch(), "%#StatusLineFile#%<%f%( %m%)%##" }
+  local left = join { mode(), cwd(), branch(), filename() }
   local right = join { filetype(), vim.diagnostic.status(), "%l:%c", lsp_button() }
   return " " .. left .. "%=" .. right .. " "
 end
 
 vim.opt.statusline = "%!v:lua.require'lib.statusline'.render()"
 vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE", fg = "Grey" })
+-- Terminal windows use StatusLineTerm instead, which the colorscheme leaves opaque.
+vim.api.nvim_set_hl(0, "StatusLineTerm", { link = "StatusLine" })
 vim.api.nvim_set_hl(0, "StatusLineFile", { link = "Normal" })
 vim.api.nvim_set_hl(0, "StatusLineLspHover", {
   fg = vim.api.nvim_get_hl(0, { name = "Normal" }).fg,

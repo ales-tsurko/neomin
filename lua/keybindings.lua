@@ -21,6 +21,22 @@ vim.keymap.set({ "n", "x" }, "<leader>fw", function() require("fff").live_grep_u
 -- File browser (oil)
 vim.keymap.set({ "n", "i" }, "<A-Tab>", "<Cmd>OilToggle<CR>", { desc = "Toggle file browser" })
 
+-- Terminal (see lib/terminal.lua)
+vim.keymap.set({ "n", "i", "t" }, "<C-Esc>", "<Cmd>TerminalToggle<CR>", { desc = "Toggle terminal" })
+
+-- Terminal mode: Esc leaves the shell, Ctrl+h/j/k/l moves between windows.
+vim.api.nvim_create_autocmd("TermOpen", {
+  callback = function(ev)
+    local opts = { buffer = ev.buf }
+    vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", opts)
+    vim.keymap.set("t", "<C-h>", "<Cmd>wincmd h<CR>", opts)
+    vim.keymap.set("t", "<C-j>", "<Cmd>wincmd j<CR>", opts)
+    vim.keymap.set("t", "<C-k>", "<Cmd>wincmd k<CR>", opts)
+    vim.keymap.set("t", "<C-l>", "<Cmd>wincmd l<CR>", opts)
+    vim.keymap.set("t", "<C-w>", "<C-\\><C-n><C-w>", opts)
+  end,
+})
+
 -- Sorting (sort.nvim)
 local sort_mappings = {
   { "s", "", "Sort current line or selection" },

@@ -33,7 +33,7 @@ data directories for that app name.
 | `lua/filetype.lua` | Per-filetype options: widths, wrapping, indentation. |
 | `lua/plugins.lua` | Plugins and setup. |
 | `lua/theme.lua` | Colorscheme. |
-| `lua/lib/` | Support code for the statusline, completion popup, and LSP switch. It is plumbing: change it only when that feature needs changing. |
+| `lua/lib/` | Support code for the statusline, completion popup, LSP switch, and terminal toggle. It is plumbing: change it only when that feature needs changing. |
 
 The statusline has a clickable LSP indicator at the far right, it toggles all
 language servers (`:LspToggle` does the same).
@@ -41,6 +41,9 @@ language servers (`:LspToggle` does the same).
 `<A-Tab>` opens the oil file browser in a split, image files render in its
 preview, and images referenced from markdown render inline. Requires a
 kitty-graphics terminal (kitty or Ghostty) or tmux with passthrough enabled.
+
+`<C-Esc>` toggles a shell in a bottom split. The shell keeps running while the
+split is hidden.
 
 
 

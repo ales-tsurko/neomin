@@ -294,7 +294,16 @@ vim.pack.add({
   { src = "https://github.com/Bekaboo/dropbar.nvim" },
 })
 
-require("dropbar").setup()
+-- The default enables dropbar in terminals, where the bar is just the term://
+-- URI, so keep the default policy everywhere else.
+local default_dropbar_enable = require("dropbar.configs").opts.bar.enable
+require("dropbar").setup {
+  bar = {
+    enable = function(buf, win, info)
+      return vim.bo[buf].buftype ~= "terminal" and default_dropbar_enable(buf, win, info)
+    end,
+  },
+}
 -- }}}
 
 -- murmur - highlight the cursor word and flash yanked text {{{
