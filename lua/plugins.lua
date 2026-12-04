@@ -298,6 +298,14 @@ vim.pack.add({
 require("dropbar").setup()
 -- }}}
 
+-- murmur - highlight the cursor word and flash yanked text {{{
+vim.pack.add({
+  { src = "https://github.com/nyngwang/murmur.lua" },
+})
+
+require("murmur").setup { max_len = 80 }
+-- }}}
+
 -- nvim-autopairs - insert closing brackets and quotes {{{
 vim.pack.add({
   { src = "https://github.com/windwp/nvim-autopairs" },
