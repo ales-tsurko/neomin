@@ -18,12 +18,14 @@ local filetype_options = {
   gitrebase = { bufhidden = "delete" },
   gitconfig = { bufhidden = "delete" },
   oil = { number = false },
-  -- fff's prompt is too narrow for the completion menu; it covers the results.
-  fff_input = { autocomplete = false },
 }
 
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
+    -- fff's prompt is too narrow for the completion menu; it covers the results.
+    if args.match == "fff_input" then
+      vim.b.completion = false
+    end
     -- Don't continue comments on Enter; keep auto-wrap and o/O continuation.
     vim.opt_local.formatoptions:remove { "r" }
     local options = filetype_options[args.match]

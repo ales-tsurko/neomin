@@ -28,12 +28,12 @@ data directories for that app name.
 | Path | What it holds |
 | --- | --- |
 | `init.lua` | Load order. |
-| `lua/settings.lua` | Editor options: indentation, search, completion behavior, diagnostics, UI. |
+| `lua/settings.lua` | Editor options: indentation, search, diagnostics, UI. |
 | `lua/keybindings.lua` | Every user key mapping. Leader is `<Space>`. |
 | `lua/filetype.lua` | Per-filetype options: widths, wrapping, indentation. |
 | `lua/plugins.lua` | Plugins and setup. |
 | `lua/theme.lua` | Colorscheme. |
-| `lua/lib/` | Support code for the statusline, completion popup, LSP switch, and terminal toggle. It is plumbing: change it only when that feature needs changing. |
+| `lua/lib/` | Support code for the statusline, LSP switch, and terminal toggle. It is plumbing: change it only when that feature needs changing. |
 
 The statusline has a clickable LSP indicator at the far right, it toggles all
 language servers (`:LspToggle` does the same).

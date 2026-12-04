@@ -32,19 +32,6 @@ set_options {
   showmatch = true,  -- Briefly jump to the matching bracket
 }
 
--- Completion (the popup UI itself lives in lua/lib/completion.lua)
-set_options {
-  autocomplete = true,        -- Native completion while typing in insert mode
-  complete = "o,.^9,w^5,b^5", -- LSP, current buffer, windows, other buffers
-  -- 'autocomplete' implies noselect, but LSP completion inserts the first match while typing.
-  completeopt = { "menuone", "popup", "fuzzy", "noselect" },
-  infercase = true, -- Adjust completion case to the typed text
-  pumborder = "solid",
-  pumblend = 0, -- Opaque completion menu
-  wildmode = "noselect:lastused,full",
-  wildoptions = "pum,fuzzy",
-}
-
 -- Appearance
 set_options {
   termguicolors = true, -- Enable 24-bit RGB colors

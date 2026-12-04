@@ -360,6 +360,51 @@ require("mason-lspconfig").setup {
 }
 -- }}}
 
+-- blink.cmp - completion {{{
+-- Pin v1: v2 is still under development with breaking changes.
+vim.pack.add({
+  { src = "https://github.com/Saghen/blink.cmp", version = vim.version.range("1.x") },
+})
+
+require("blink.cmp").setup {
+  keymap = {
+    preset = "none",
+    ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+    ["<D-i>"] = { "show", "show_documentation", "hide_documentation" },
+    ["<CR>"] = { "select_and_accept", "fallback" },
+    ["<Tab>"] = { "snippet_forward", "select_next", "fallback" },
+    ["<S-Tab>"] = { "snippet_backward", "select_prev", "fallback" },
+    ["<C-e>"] = { "hide", "fallback" },
+    ["<C-n>"] = { "select_next", "fallback_to_mappings" },
+    ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
+  },
+  sources = { default = { "lsp", "path", "buffer", "snippets" } },
+  completion = {
+    documentation = {
+      auto_show = true,
+      window = {
+        border = "solid",
+        winblend = 10,
+        min_width = 36,
+        desired_min_height = 6,
+      },
+    },
+    ghost_text = { enabled = true },
+    list = { selection = { preselect = true, auto_insert = false } },
+  },
+  cmdline = {
+    keymap = {
+      ["<CR>"] = { "select_accept_and_enter", "fallback" },
+    },
+    completion = {
+      menu = { auto_show = true },
+      list = { selection = { preselect = true, auto_insert = false } },
+    },
+  },
+  fuzzy = { implementation = "prefer_rust" },
+}
+-- }}}
+
 -- which-key - keymap hints {{{
 vim.pack.add({
   { src = "https://github.com/folke/which-key.nvim" },

@@ -170,28 +170,9 @@ vim.keymap.set("i", "<D-Z>", "<C-o><C-r>", { desc = "Redo" })
 vim.keymap.set("i", "<M-z>", function() vim.wo.wrap = not vim.wo.wrap end, { desc = "Toggle word wrap" })
 
 -- Language features (rich languages editing)
-vim.keymap.set("i", "<C-Space>", function() vim.lsp.completion.get() end, { desc = "Trigger completion" })
-vim.keymap.set("i", "<D-i>", function() vim.lsp.completion.get() end, { desc = "Trigger completion" })
 vim.keymap.set("i", "<D-S-Space>", function() vim.lsp.buf.signature_help() end, { desc = "Parameter hints" })
 vim.keymap.set("i", "<D-.>", function() vim.lsp.buf.code_action() end, { desc = "Quick fix" })
 vim.keymap.set("i", "<M-S-f>", function() vim.lsp.buf.format() end, { desc = "Format document" })
-
--- Completion: Tab jumps through snippets first, then through the completion menu.
-local function tab_or_pum(direction, pum_key, fallback)
-  return function()
-    if vim.snippet.active({ direction = direction }) then
-      return ("<Cmd>lua vim.snippet.jump(%d)<CR>"):format(direction)
-    elseif vim.fn.pumvisible() == 1 then
-      return pum_key
-    end
-    return fallback
-  end
-end
-
-vim.keymap.set({ "i", "s" }, "<Tab>", tab_or_pum(1, "<C-n>", "<Tab>"),
-  { expr = true, silent = true, desc = "Next completion or snippet" })
-vim.keymap.set({ "i", "s" }, "<S-Tab>", tab_or_pum(-1, "<C-p>", "<S-Tab>"),
-  { expr = true, silent = true, desc = "Previous completion or snippet" })
 
 -- Help
 vim.keymap.set("n", "<leader>?", function()
