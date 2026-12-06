@@ -106,6 +106,24 @@ require("diffview").setup {
     cycle_layouts = { default = { "diff1_inline", "diff2_vertical" } },
   },
 }
+
+-- scope.nvim unlists a tab's buffers on leave, and unlisting fires BufDelete.
+-- Diffview treats that as buffer deletion: it drops the window scope of its
+-- inline marks but leaves the marks, so the same file shows diff overlays in
+-- other tabs. Clear them on leave; Diffview redraws when its tab is entered.
+vim.api.nvim_create_autocmd("TabLeave", {
+  callback = function()
+    local namespace = vim.api.nvim_get_namespaces().diffview_inline_diff
+
+    if not namespace then
+      return
+    end
+
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      vim.api.nvim_buf_clear_namespace(vim.api.nvim_win_get_buf(win), namespace, 0, -1)
+    end
+  end,
+})
 -- }}}
 
 -- review.nmin - local review comments {{{
