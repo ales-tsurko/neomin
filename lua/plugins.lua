@@ -110,7 +110,7 @@ require("diffview").setup {
 
 -- review.nmin - local review comments {{{
 -- Live local checkout; vim.pack would install a pinned copy instead.
-vim.opt.rtp:prepend(vim.fn.expand("~/Desktop/review.nmin"))
+vim.pack.add({ "https://github.com/ales-tsurko/review.nmin" })
 require("review").setup()
 -- }}}
 
@@ -384,11 +384,11 @@ require("blink.cmp").setup {
   },
   cmdline = {
     keymap = {
-      ["<CR>"] = { "select_accept_and_enter", "fallback" },
+      ["<CR>"] = { "accept_and_enter", "fallback" },
     },
     completion = {
       menu = { auto_show = true },
-      list = { selection = { preselect = true, auto_insert = false } },
+      list = { selection = { preselect = false, auto_insert = true } },
     },
   },
   fuzzy = { implementation = "prefer_rust" },
