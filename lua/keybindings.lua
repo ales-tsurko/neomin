@@ -47,7 +47,9 @@ local sort_mappings = {
 }
 
 for _, mapping in ipairs(sort_mappings) do
-  local suffix, flags, desc = unpack(mapping)
+  local suffix = mapping[1]
+  local flags = mapping[2]
+  local desc = mapping[3]
   local opts = { silent = true, desc = desc }
   vim.keymap.set("n", "<leader>s" .. suffix, function()
     local line = vim.fn.line(".")
@@ -119,6 +121,27 @@ vim.keymap.set({ "o", "x" }, "ih", "<Cmd>Gitsigns select_hunk<CR>", { desc = "Se
 -- Git review (diffview+)
 vim.keymap.set("n", "<leader>gd", "<Cmd>DiffviewOpen<CR>", { desc = "Review changes" })
 vim.keymap.set("n", "<leader>gh", "<Cmd>DiffviewFileHistory %<CR>", { desc = "File history" })
+
+-- Review comments (commands are registered after keybindings load).
+vim.api.nvim_create_autocmd("VimEnter", {
+  once = true,
+  callback = function()
+    if vim.fn.exists(":ReviewComment") ~= 2 then
+      return
+    end
+    vim.keymap.set({ "n", "x" }, "<leader>rc", ":ReviewComment<CR>", { desc = "Leave a review comment" })
+    vim.keymap.set({ "n", "x" }, "<leader>rr", ":ReviewReply<CR>", { desc = "Reply to a review comment" })
+    vim.keymap.set({ "n", "x" }, "<leader>re", ":ReviewEdit<CR>", { desc = "Edit a review comment" })
+    vim.keymap.set({ "n", "x" }, "<leader>rd", ":ReviewDelete<CR>", { desc = "Delete a review comment" })
+    vim.keymap.set({ "n", "x" }, "<leader>rs", ":ReviewToggleResolve<CR>", { desc = "Resolve or reopen a review thread" })
+    vim.keymap.set({ "n", "x" }, "<leader>rf", ":ReviewToggleFold<CR>", { desc = "Expand or fold a review thread" })
+    vim.keymap.set("n", "<leader>r]", "<Cmd>ReviewNextUnresolved<CR>", { desc = "Next unresolved review thread" })
+    vim.keymap.set("n", "<leader>r[", "<Cmd>ReviewPreviousUnresolved<CR>", { desc = "Previous unresolved review thread" })
+    vim.keymap.set("n", "<leader>rt", "<Cmd>ReviewThreads<CR>", { desc = "Browse review comments" })
+    vim.keymap.set("n", "<leader>rR", "<Cmd>ReviewRefresh<CR>", { desc = "Refresh review comments" })
+    vim.keymap.set("n", "<leader>rv", "<Cmd>ReviewToggle<CR>", { desc = "Toggle inline review comments" })
+  end,
+})
 
 -- Comments (native, see :help commenting)
 -- `gcc` and `gc` are mappings, so the RHS must be remapped.

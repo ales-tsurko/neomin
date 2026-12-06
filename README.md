@@ -50,9 +50,6 @@ kitty-graphics terminal (kitty or Ghostty) or tmux with passthrough enabled.
 `<C-Esc>` toggles a shell in a bottom split. The shell keeps running while the
 split is hidden.
 
-
-
-
 ## Plugins
 
 Add a plugin with `vim.pack.add` and configure it in `lua/plugins.lua`, put its

@@ -133,7 +133,10 @@ vim.opt.statusline = "%!v:lua.require'lib.statusline'.render()"
 vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE", fg = "Grey" })
 -- Terminal windows use StatusLineTerm instead, which the colorscheme leaves opaque.
 vim.api.nvim_set_hl(0, "StatusLineTerm", { link = "StatusLine" })
-vim.api.nvim_set_hl(0, "StatusLineFile", { link = "Normal" })
+vim.api.nvim_set_hl(0, "StatusLineFile",
+  { fg = vim.api.nvim_get_hl(0, { name = "Normal" }).fg, bg = "NONE" })
+vim.api.nvim_set_hl(0, "DiffviewStatusLine", { bg = "NONE", fg = "Grey" })
+vim.api.nvim_set_hl(0, "DiffviewStatusLineNC", { bg = "NONE", fg = "Grey" })
 vim.api.nvim_set_hl(0, "StatusLineLspHover", {
   fg = vim.api.nvim_get_hl(0, { name = "Normal" }).fg,
   bg = vim.api.nvim_get_hl(0, { name = "Visual" }).bg,

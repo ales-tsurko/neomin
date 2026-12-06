@@ -21,6 +21,7 @@ vim.pack.add({
 local treesitter = require("nvim-treesitter")
 treesitter.setup()
 treesitter.install {
+  "bash",
   "c",
   "comment",
   "cpp",
@@ -105,6 +106,12 @@ require("diffview").setup {
     cycle_layouts = { default = { "diff1_inline", "diff2_vertical" } },
   },
 }
+-- }}}
+
+-- review.nmin - local review comments {{{
+-- Live local checkout; vim.pack would install a pinned copy instead.
+vim.opt.rtp:prepend(vim.fn.expand("~/Desktop/review.nmin"))
+require("review").setup()
 -- }}}
 
 -- nvim-bqf - better quickfix window {{{
