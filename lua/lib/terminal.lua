@@ -16,6 +16,8 @@ local function open()
       vim.cmd("terminal")
       buf = vim.api.nvim_get_current_buf()
       vim.bo[buf].bufhidden = "hide"
+      -- A terminal is not a file: keep it out of the buffer line.
+      vim.bo[buf].buflisted = false
     end
   end
   vim.cmd.startinsert()
