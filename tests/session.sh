@@ -122,6 +122,38 @@ run "
   assert(vim.fn.match(body, 'auto2') >= 0, body)
 "
 
+mkdir "$tmp/nine"
+cd "$tmp/nine"
+touch n1 n2 n3
+run "
+  vim.cmd.edit('n1'); vim.cmd.edit('n2')
+  vim.cmd.tabnew('n3')
+"
+run "
+  local function cache()
+    vim.cmd.ScopeSaveState()
+    local out = {}
+    for i, tab in ipairs(vim.json.decode(vim.g.ScopeState).cache) do
+      local names = {}
+      for _, name in ipairs(tab) do names[#names + 1] = vim.fn.fnamemodify(name, ':t') end
+      table.sort(names)
+      out[i] = table.concat(names, ',')
+    end
+    return table.concat(out, ' | ')
+  end
+  assert(cache() == 'n1,n2 | n3', cache())
+  -- Simulate :restart: a plain mksession, then source it back as the UI does.
+  local plain = '$tmp/nine/plain.vim'
+  vim.cmd.mksession({ args = { plain }, bang = true })
+  local body = table.concat(vim.fn.readfile(plain), ' ')
+  assert(vim.fn.match(body, 'let g:ScopeState = ') >= 0, 'foreign session not stamped')
+  vim.cmd.source(plain)
+  vim.wait(500)
+  assert(cache() == 'n1,n2 | n3', cache())
+"
+grep -q '/n1' "$(session "$tmp/nine")" || { echo "restart-style source lost hidden buffer"; exit 1; }
+[ "$(grep -c 'let g:ScopeState' "$(session "$tmp/nine")")" = 1 ] || { echo "per-dir session stamped twice"; exit 1; }
+
 mkdir "$tmp/eight"
 cd "$tmp/eight"
 touch nothing

@@ -36,8 +36,10 @@ local function save_session(dir)
     vim.cmd.ScopeSaveState()
     vim.cmd.mksession({ args = { tmp }, bang = true })
     -- Persist only scope.nvim's global alongside the native layout.
+    -- "S" skips writefile's fsync (measured ~4ms per save): the rename already
+    -- protects the previous session, and mksession itself does not fsync.
     local assignment = "let g:ScopeState = " .. vim.fn.string(vim.g.ScopeState)
-    assert(vim.fn.writefile({ assignment }, tmp, "a") == 0)
+    assert(vim.fn.writefile({ assignment }, tmp, "aS") == 0)
     assert(vim.uv.fs_rename(tmp, path))
   end)
 
@@ -52,9 +54,7 @@ end
 -- mksession restores windows and tabs. Scope opens missing buffers with :badd,
 -- so create them by literal name first: hidden filenames may contain Ex
 -- metacharacters.
-local function restore_session(path)
-  vim.g.ScopeState = nil
-  vim.cmd.source(vim.fn.fnameescape(path))
+local function load_scope_state()
   if type(vim.g.ScopeState) ~= "string" then
     return
   end
@@ -66,6 +66,12 @@ local function restore_session(path)
     end
   end
   vim.cmd.ScopeLoadState()
+end
+
+local function restore_session(path)
+  vim.g.ScopeState = nil
+  vim.cmd.source(vim.fn.fnameescape(path))
+  load_scope_state()
 end
 
 local function load_session(dir)
@@ -121,6 +127,54 @@ vim.api.nvim_create_autocmd({
 }, {
   callback = schedule_save,
   desc = "Save the session after layout changes settle",
+})
+
+-- :restart (0.13) saves a throwaway session with a plain mksession and the UI
+-- sources it back. Stamp scope state into such files too, and re-apply it once
+-- the load finishes (the file sets g:ScopeState after SessionLoadPost, hence
+-- the schedule). Without this the sourced layout replaces the per-tab buffer
+-- lists with only the visible buffers, and the next save loses hidden ones.
+vim.api.nvim_create_autocmd("SessionWritePre", {
+  desc = "Capture scope state for foreign session writes",
+  callback = function()
+    if not saving then
+      vim.cmd.ScopeSaveState()
+    end
+  end,
+})
+
+vim.api.nvim_create_autocmd("SessionWritePost", {
+  desc = "Stamp scope state into foreign session files",
+  callback = function()
+    if saving or vim.v.this_session == "" then
+      return
+    end
+    local assignment = "let g:ScopeState = " .. vim.fn.string(vim.g.ScopeState)
+    pcall(vim.fn.writefile, { assignment }, vim.v.this_session, "aS")
+  end,
+})
+
+local applying_scope = false
+vim.api.nvim_create_autocmd("SessionLoadPost", {
+  desc = "Restore scope state after a foreign session load",
+  callback = function()
+    if restoring or applying_scope then
+      return
+    end
+    applying_scope = true
+    vim.schedule(function()
+      applying_scope = false
+      if leaving then
+        return
+      end
+      load_scope_state()
+      -- A restart restore sourced before VimEnter leaves this instance
+      -- unmanaged (this_session is set); adopt the per-directory session.
+      if vim.v.startreason == "restart" then
+        managed = true
+      end
+    end)
+  end,
 })
 
 vim.api.nvim_create_user_command("SessionSave", function()
