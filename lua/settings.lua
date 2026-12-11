@@ -109,6 +109,6 @@ vim.diagnostic.config {
 }
 
 -- Bundled plugins to disable
-for _, name in ipairs { "gzip", "zip", "zipPlugin", "tar", "tarPlugin", "matchit" } do
+for _, name in ipairs { "gzip", "nvim_zip_plugin", "tar", "tarPlugin", "matchit" } do
   vim.g["loaded_" .. name] = 1
 end

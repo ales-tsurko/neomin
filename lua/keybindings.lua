@@ -27,7 +27,7 @@ vim.keymap.set({ "n", "i", "t" }, "<C-Esc>", "<Cmd>TerminalToggle<CR>", { desc =
 -- Terminal mode: Esc leaves the shell, Ctrl+h/j/k/l moves between windows.
 vim.api.nvim_create_autocmd("TermOpen", {
   callback = function(ev)
-    local opts = { buffer = ev.buf }
+    local opts = { buf = ev.buf }
     vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", opts)
     vim.keymap.set("t", "<C-h>", "<Cmd>wincmd h<CR>", opts)
     vim.keymap.set("t", "<C-j>", "<Cmd>wincmd j<CR>", opts)
@@ -68,7 +68,7 @@ vim.keymap.set("n", "<C-k>", "zk", { desc = "Previous fold" })
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local function map(lhs, rhs, desc)
-      vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc })
+      vim.keymap.set("n", lhs, rhs, { buf = ev.buf, desc = desc })
     end
 
     map("K", function() vim.lsp.buf.hover { border = "rounded" } end, "Hover")

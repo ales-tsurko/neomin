@@ -3,7 +3,7 @@
 A Neovim configuration, that is meant to be the text editor in a terminal-based
 workflow, not a full IDE.
 
-Requires Neovim 0.12+ and uses the built-in `vim.pack` package manager.
+Requires Neovim 0.13+ and uses the built-in `vim.pack` package manager.
 
 
 
