@@ -8,6 +8,13 @@ vim.keymap.set("n", "<C-t>o", "<Cmd>BufferLineCloseOthers<CR>",
   { silent = true, desc = "Close all but current buffer" })
 vim.keymap.set("n", "<C-t>c", "<Cmd>BufDel<CR>", { silent = true, desc = "Close buffer" })
 
+-- Multicursors: <C-l> stays Next buffer above (also shadows the default <C-l>
+-- multicursor clear), so clearing lives here instead. `gQ` restores if cleared by mistake.
+vim.keymap.set("n", "<leader>mc", function()
+  local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+end, { desc = "Clear multicursors" })
+
 -- File search (fff)
 vim.keymap.set("n", "<leader>ff", function() require("fff").live_grep() end, { desc = "Grep directory" })
 vim.keymap.set("n", "<leader>fo", function() require("fff").find_files() end, { desc = "Open file" })
