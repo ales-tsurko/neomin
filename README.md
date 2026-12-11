@@ -53,6 +53,7 @@ split is hidden.
 ## Plugins
 
 Add a plugin with `vim.pack.add` and configure it in `lua/plugins.lua`, put its
-mappings in `lua/keybindings.lua`. Update plugins with `:lua vim.pack.update()`,
-then restart. Missing treesitter parsers and Mason servers install themselves on
-startup.
+mappings in `lua/keybindings.lua`. Update plugins with `:packupdate`, confirm
+with `:write`, then restart. Remove a plugin by deleting its `vim.pack.add`
+spec, restarting, and running `:packdel <name>`. Missing treesitter parsers and
+Mason servers install themselves on startup.
